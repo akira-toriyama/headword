@@ -1,91 +1,19 @@
-# go-template
+# headword
 
-> The template for a new akira-toriyama repository that holds a command-line tool in Go.
+> Look up the terms of a repository's glossary, and check the glossary in CI
 
-It holds a complete tool that does nothing yet, under the placeholder name `go-template`: it prints its help and its
-version, and answers every other argument with an error. It has no dependency. It builds, passes its tests and runs in
-CI as it is.
-
-## Make a new tool
-
-The steps are for a tool called foo.
-
-1. Create the repository. Its first CI runs pass.
-
-   ```sh
-   gh repo create akira-toriyama/foo --public --template akira-toriyama/go-template --clone \
-     --description "Count the words of each input line"
-   cd foo
-   ```
-
-2. Put the name and the description in, and push. The script writes the description into the README, the help and
-   `flake.nix`. It stops when this template's own check is red or old. In that case, repair the template first.
-
-   ```sh
-   ./template/init.sh foo "Count the words of each input line"
-   sh scripts/check.sh
-   git commit -m ':tada:(cli)= start foo from the template'
-   git push
-   ```
-
-3. Add the repository to [`repos.toml`](https://github.com/akira-toriyama/.github/blob/main/repos.toml) with a pull
-   request to `.github`. Its table says yes to CodeQL's analysis of Go, in the form that
-   [Recommended repo settings](https://github.com/akira-toriyama/.github/blob/main/docs/repo-settings.md) gives. The
-   merge starts the run that sets the repository's basic settings. Then start the run that brings the standard files:
-
-   ```sh
-   gh workflow run fleet-sync.yml -R akira-toriyama/.github -f only-repo=foo -f dry-run=false
-   ```
-
-4. Make the settings that no run makes. The script is in a checkout of `.github`, and the page of step 3 says what each
-   flag sets. The script requires the checks that every repository of the fleet has. The second command adds the six of
-   a Go tool.
-
-   ```sh
-   ONLY=foo APPLY=1 WITH_PROTECTION=1 WITH_TOKEN_FLIP=1 ./scripts/apply-repo-settings.sh
-   gh api -X POST repos/akira-toriyama/foo/branches/main/protection/required_status_checks/contexts \
-     -f 'contexts[]=ci / test (ubuntu-latest)' -f 'contexts[]=ci / test (macos-latest)' \
-     -f 'contexts[]=extras (ubuntu-latest)' -f 'contexts[]=extras (macos-latest)' \
-     -f 'contexts[]=scan / govulncheck' -f 'contexts[]=zizmor / zizmor'
-   gh repo edit akira-toriyama/foo --enable-merge-commit=false --enable-rebase-merge=false
-   ```
-
-5. Create the repository's reserved epics on the task board:
-
-   ```sh
-   projects epic provision -r akira-toriyama/foo
-   ```
-
-6. To have the command on the PATH of a Mac that dotfiles sets up, add this line to
-   `home/modules/packages.nix` there. The command then builds the `main` of the local clone when that has moved.
-
-   ```nix
-   (sourceBuiltCLI { name = "foo"; })
-   ```
-
-The template has no release workflow and no formula or cask for the tap, so there is no step for a first release.
-
-### Its first dependency
-
-`vendorHash` in `flake.nix` is `null` while the tool has no dependency. The script that computes the hash is a standard
-file of fleet-sync, which brings it only once `go.sum` is on `main`. So copy it the first time, from a checkout of
-`.github` beside the new repository. Import the module in the code first, because `go mod tidy` drops one that nothing
-imports:
+## Install
 
 ```sh
-go get <module>
-go mod tidy
-git add -A    # nix reads only the files that git knows
-cp ../.github/fleet/repin-vendorhash.sh scripts/
-sh scripts/repin-vendorhash.sh
+go install github.com/akira-toriyama/headword/cmd/headword@latest
+nix run github:akira-toriyama/headword -- --version  # without installing it
 ```
 
-The comment at the top of `flake.nix` says that there is no dependency: rewrite it in the same commit.
+Both build from source. The first reports the version that it installed, and the second reports `dev`.
 
-### Subcommands
+## The contract is `headword --help`
 
-The tool parses its flags by hand. A tool with subcommands uses [cobra](https://github.com/spf13/cobra), in the form of
-[`internal/cli` in cifail](https://github.com/akira-toriyama/cifail/tree/main/internal/cli).
+It lists the flags, the form of an error and the exit codes of the build you have.
 
 ## Development
 
@@ -93,27 +21,12 @@ The tool parses its flags by hand. A tool with subcommands uses [cobra](https://
 sh scripts/check.sh                   # build / vet / gofmt / test -race / lint / smoke
 nix build                             # the same tool, built by flake.nix
 nix develop                           # optional: go, golangci-lint, govulncheck, goreleaser
-./template/drift.sh                   # compare the template with the tools in use
 glyph lint --range origin/main..HEAD  # before pushing: the check CI runs
 ```
 
 Commits follow the fleet
 [commit convention](https://github.com/akira-toriyama/.github/blob/main/CONTRIBUTING.md);
 this repository's `glyph.toml` is its machine-readable form.
-
-## How it is kept working
-
-[`template.yml`](.github/workflows/template.yml) makes a new tool out of this repository, checks it and builds it with
-nix, on every pull request and once a week. On `main` it also compares the template with the tools in use.
-
-- **A red run** is mailed by GitHub, and it stops `init.sh`. The repair is a pull request here.
-- **A red `drift`** lists lines that every tool has and the template does not, or that the template has and no tool
-  does, and a Go version older than the newest one in use. Make the template follow the tools.
-- **The weekly run depends on fleet-sync.** GitHub stops the schedule of a public repository that has had no activity
-  for
-  [60 days](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
-  The commits of fleet-sync are what keeps this one going, so do not take this repository out of it (`skip-fleet-sync`
-  in `repos.toml`). If the schedule stops all the same, `init.sh` stops after 14 days without a run.
 
 ## License
 

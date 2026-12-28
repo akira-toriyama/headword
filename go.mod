@@ -1,4 +1,4 @@
-module github.com/akira-toriyama/go-template
+module github.com/akira-toriyama/headword
 
 // Floor is a supported minor (never an EOL pin); `toolchain` names the build
 // toolchain. CI leaves GOTOOLCHAIN unset so setup-go reads this file, honors the

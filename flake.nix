@@ -1,12 +1,12 @@
 {
-  # go-template — `nix run github:akira-toriyama/go-template` or `nix develop`.
+  # headword — `nix run github:akira-toriyama/headword` or `nix develop`.
   #
   # version stays "dev": a build from source has no release number, and the
   # commit comes from the flake's own git rev.
   #
   # vendorHash is null because the module has no dependencies, so there is no
   # go.sum and nothing to vendor.
-  description = "A command-line tool that does nothing yet";
+  description = "Look up the terms of a repository's glossary, and check the glossary in CI";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -19,11 +19,11 @@
         pkgs = import nixpkgs { inherit system; };
         version = "dev";
         rev = self.rev or self.dirtyRev or "unknown";
-        v = "github.com/akira-toriyama/go-template/internal/version";
+        v = "github.com/akira-toriyama/headword/internal/version";
       in
       {
         packages.default = pkgs.buildGoModule {
-          pname = "go-template";
+          pname = "headword";
           inherit version;
           src = ./.;
           vendorHash = null;
@@ -32,18 +32,18 @@
             "-X ${v}.Version=${version}"
             "-X ${v}.Commit=${rev}"
           ];
-          subPackages = [ "cmd/go-template" ];
+          subPackages = [ "cmd/headword" ];
           meta = with pkgs.lib; {
-            description = "A command-line tool that does nothing yet";
-            homepage = "https://github.com/akira-toriyama/go-template";
+            description = "Look up the terms of a repository's glossary, and check the glossary in CI";
+            homepage = "https://github.com/akira-toriyama/headword";
             license = licenses.mit;
-            mainProgram = "go-template";
+            mainProgram = "headword";
           };
         };
 
         apps.default = flake-utils.lib.mkApp {
           drv = self.packages.${system}.default;
-          name = "go-template";
+          name = "headword";
         };
 
         devShells.default = pkgs.mkShell {
