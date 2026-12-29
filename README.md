@@ -5,7 +5,7 @@
 ## Install
 
 ```sh
-go install github.com/akira-toriyama/headword/cmd/headword@latest
+go install github.com/akira-toriyama/headword/apps/cli/cmd/headword@latest
 nix run github:akira-toriyama/headword -- --version  # without installing it
 ```
 

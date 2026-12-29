@@ -14,7 +14,7 @@ import (
 	"io"
 	"os"
 
-	"github.com/akira-toriyama/headword/internal/version"
+	"github.com/akira-toriyama/headword/apps/cli/internal/version"
 )
 
 // headword's exit-code contract. `headword --help` prints it: usage takes

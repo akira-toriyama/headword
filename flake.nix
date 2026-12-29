@@ -19,7 +19,7 @@
         pkgs = import nixpkgs { inherit system; };
         version = "dev";
         rev = self.rev or self.dirtyRev or "unknown";
-        v = "github.com/akira-toriyama/headword/internal/version";
+        v = "github.com/akira-toriyama/headword/apps/cli/internal/version";
       in
       {
         packages.default = pkgs.buildGoModule {
@@ -32,7 +32,7 @@
             "-X ${v}.Version=${version}"
             "-X ${v}.Commit=${rev}"
           ];
-          subPackages = [ "cmd/headword" ];
+          subPackages = [ "apps/cli/cmd/headword" ];
           meta = with pkgs.lib; {
             description = "Look up the terms of a repository's glossary, and check the glossary in CI";
             homepage = "https://github.com/akira-toriyama/headword";

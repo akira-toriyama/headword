@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/akira-toriyama/headword/internal/version"
+	"github.com/akira-toriyama/headword/apps/cli/internal/version"
 )
 
 func TestExecute_Payload(t *testing.T) {

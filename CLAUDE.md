@@ -9,11 +9,15 @@ headword は Go の CLI。何をするかは [README.md](README.md) に、使い
 
 ## 配置（依存の向き: cmd → cli → version。version は repo の中の何も import しない）
 
-- `cmd/headword/main.go` — `os.Exit(cli.Execute())` だけ。
-- `internal/cli` — 引数、stream、エラーの形、exit code の契約。exit code と `kind` は定数で、`headword --help` が
+- `apps/cli/cmd/headword/main.go` — `os.Exit(cli.Execute())` だけ。
+- `apps/cli/internal/cli` — 引数、stream、エラーの形、exit code の契約。exit code と `kind` は定数で、`headword --help` が
   その定数から出す。
-- `internal/version` — build の版（ldflags で注入し、無ければ Go が binary に埋めた module の版か VCS の stamp）。
+- `apps/cli/internal/version` — build の版（ldflags で注入し、無ければ Go が binary に埋めた module の版か VCS の stamp）。
+- `apps/tui/` — TUI の場所。まだ [README.md](apps/tui/README.md) だけで、TUI が守る決まりもそこにある。
 - `flake.nix` — source からの `nix run`（版は `dev` と答える）と、道具の揃った `nix develop`。
+
+root に `internal/` を置かない。そこは `apps/tui` からも import できてしまう。`apps/cli/internal/` の下なら、`apps/cli/` の
+外からの import を Go の compiler が断る。
 
 層の契約の正本は、各 package の冒頭の doc comment。
 
