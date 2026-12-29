@@ -42,7 +42,7 @@ else
 fi
 
 echo "→ build binary for live checks"
-go build -o bin/headword ./cmd/headword
+go build -o bin/headword ./apps/cli/cmd/headword
 
 if command -v govulncheck >/dev/null 2>&1; then
   echo "→ govulncheck (source and binary)"

@@ -57,5 +57,5 @@ jobs:
 
       - name: smoke test
         run: |
-          go build -o /tmp/headword ./cmd/headword
+          go build -o /tmp/headword ./apps/cli/cmd/headword
           sh scripts/smoke.sh /tmp/headword
